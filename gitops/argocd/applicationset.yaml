@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: platformforge-apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/example-org/platformforge-gitops.git
+        revision: main
+        files:
+          - path: apps/*/*/values.yaml
+  template:
+    metadata:
+      name: "{{ .app.name }}-{{ .app.environment }}"
+    spec:
+      project: platformforge-apps
+      sources:
+        - repoURL: https://github.com/example-org/platformforge.git
+          targetRevision: main
+          path: deploy/charts/platform-app
+          helm:
+            valueFiles:
+              - $values/{{ .path.path }}/values.yaml
+        - repoURL: https://github.com/example-org/platformforge-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .app.namespace }}"
+      syncPolicy:
+        automated: {prune: true, selfHeal: false}
+        syncOptions: [CreateNamespace=false]

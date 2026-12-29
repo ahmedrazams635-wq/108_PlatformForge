@@ -1,0 +1,87 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: python-fastapi
+  title: Python FastAPI service
+  description: FastAPI HTTP service with health endpoints and tests.
+  tags:
+  - platformforge
+spec:
+  owner: group:default/platform
+  type: service
+  parameters:
+  - title: Application
+    required:
+    - name
+    - owner
+    properties:
+      name:
+        type: string
+        title: Application name
+        pattern: ^[a-z][a-z0-9-]{1,28}[a-z0-9]$
+      description:
+        type: string
+        title: Description
+        maxLength: 300
+        pattern: ^[A-Za-z0-9 .,_/()-]*$
+      owner:
+        type: string
+        title: Owning team
+        ui:field: OwnerPicker
+        ui:options:
+          catalogFilter:
+            kind: Group
+      log_level:
+        type: string
+        default: INFO
+        enum:
+        - DEBUG
+        - INFO
+        - WARNING
+        - ERROR
+        title: Log level
+  - title: Repository
+    required:
+    - repoUrl
+    properties:
+      repoUrl:
+        type: string
+        title: Repository
+        ui:field: RepoUrlPicker
+        ui:options:
+          allowedHosts:
+          - github.com
+  steps:
+  - id: skeleton
+    name: Render skeleton
+    action: fetch:template
+    input:
+      url: ./skeleton
+      values:
+        name: ${{ parameters.name }}
+        description: ${{ parameters.description }}
+        owner: ${{ parameters.owner | parseEntityRef | pick("name") }}
+        port: 8000
+        log_level: ${{ parameters.log_level }}
+  - id: chart
+    name: Add platform Helm chart
+    action: fetch:plain
+    input:
+      url: ../../deploy/charts/platform-app
+      targetPath: deploy/chart
+  - id: publish
+    name: Publish repository
+    action: publish:github
+    input:
+      repoUrl: ${{ parameters.repoUrl }}
+      defaultBranch: main
+  - id: register
+    name: Register in catalog
+    action: catalog:register
+    input:
+      repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+      catalogInfoPath: /catalog-info.yaml
+  output:
+    links:
+    - title: Repository
+      url: ${{ steps.publish.output.remoteUrl }}

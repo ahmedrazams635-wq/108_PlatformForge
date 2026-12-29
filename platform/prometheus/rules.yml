@@ -1,0 +1,25 @@
+groups:
+  - name: platformforge
+    rules:
+      - alert: PlatformApiDown
+        expr: up{job="platformforge-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: The platform API is not being scraped}
+      - alert: EnvironmentProvisioningFailed
+        expr: sum by (tier) (platformforge_environments{status="failed"}) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $value }} {{ $labels.tier }} environment(s) are in a failed state"}
+      - alert: ProvisioningQueueStalled
+        expr: platformforge_queue_oldest_seconds > 600
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: A request has been queued for over ten minutes; check the worker}
+      - alert: PlatformApiServerErrors
+        expr: >
+          sum(rate(platformforge_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(platformforge_http_requests_total[5m])) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: More than 5% of API requests are failing}

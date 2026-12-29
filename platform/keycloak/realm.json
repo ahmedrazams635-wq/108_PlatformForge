@@ -1,0 +1,72 @@
+{
+  "realm": "platformforge",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "developer"
+      },
+      {
+        "name": "team-lead"
+      },
+      {
+        "name": "platform-admin"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "payments"
+    },
+    {
+      "name": "search"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "platformforge-api",
+      "enabled": true,
+      "bearerOnly": true
+    },
+    {
+      "clientId": "platformforge-portal",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${PORTAL_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:7007/api/auth/oidc/handler/frame"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "platformforge-api",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

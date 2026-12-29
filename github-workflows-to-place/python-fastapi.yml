@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ${{ values.name }}:{% raw %}${{ github.sha }}{% endraw %} .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ values.name }}:{% raw %}${{ github.sha }}{% endraw %}
+          severity: HIGH,CRITICAL
+          exit-code: "1"

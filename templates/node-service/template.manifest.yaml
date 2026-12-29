@@ -1,0 +1,14 @@
+id: node-service
+title: Node.js service
+description: Dependency-free Node HTTP service with health endpoints and tests.
+version: 1.0.0
+port: 3000
+parameters:
+  log_level:
+    type: string
+    default: INFO
+    enum:
+    - DEBUG
+    - INFO
+    - WARNING
+    - ERROR

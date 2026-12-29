@@ -1,0 +1,14 @@
+id: python-fastapi
+title: Python FastAPI service
+description: FastAPI HTTP service with health endpoints and tests.
+version: 1.0.0
+port: 8000
+parameters:
+  log_level:
+    type: string
+    default: INFO
+    enum:
+    - DEBUG
+    - INFO
+    - WARNING
+    - ERROR

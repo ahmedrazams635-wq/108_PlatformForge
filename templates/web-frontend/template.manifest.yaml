@@ -1,0 +1,10 @@
+id: web-frontend
+title: Containerized frontend
+description: Static web application served by unprivileged nginx.
+version: 1.0.0
+port: 8080
+parameters:
+  heading:
+    type: string
+    default: Hello from PlatformForge
+    pattern: '[A-Za-z0-9 .,-]{1,80}'

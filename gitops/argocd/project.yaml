@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platformforge-apps
+  namespace: argocd
+spec:
+  description: Application workloads managed by PlatformForge
+  sourceRepos:
+    - https://github.com/example-org/platformforge-gitops.git
+    - https://github.com/example-org/platformforge.git
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: "*-dev"}
+    - {server: https://kubernetes.default.svc, namespace: "*-stg"}
+    - {server: https://kubernetes.default.svc, namespace: "*-prod"}
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - {group: "", kind: ResourceQuota}
+    - {group: "", kind: LimitRange}
+    - {group: rbac.authorization.k8s.io, kind: "*"}

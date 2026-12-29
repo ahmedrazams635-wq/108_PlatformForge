@@ -1,0 +1,67 @@
+# Local development stack. Copy .env.example to .env and choose your own values first.
+x-api: &api
+  build: {context: ., dockerfile: backend/Dockerfile}
+  environment:
+    PF_DATABASE_URL: postgresql+psycopg://platformforge:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/platformforge
+    PF_OIDC_ISSUER: http://localhost:8080/realms/platformforge
+    PF_OIDC_JWKS_URL: http://keycloak:8080/realms/platformforge/protocol/openid-connect/certs
+    PF_EXECUTOR: dry-run
+  volumes: [platform-data:/opt/platformforge/.data]
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: platformforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: platformforge
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "platformforge"]
+      interval: 5s
+      retries: 20
+    volumes: [postgres-data:/var/lib/postgresql/data]
+  migrate:
+    <<: *api
+    command: ["alembic", "upgrade", "head"]
+    depends_on: {postgres: {condition: service_healthy}}
+  api:
+    <<: *api
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  worker:
+    <<: *api
+    command: ["python", "-m", "app.worker"]
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set in .env}
+      PORTAL_CLIENT_SECRET: ${PORTAL_CLIENT_SECRET:?set in .env}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./platform/keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro"]
+  vault:
+    image: hashicorp/vault:1.18
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN:?set in .env}
+    ports: ["127.0.0.1:8200:8200"]
+    cap_add: [IPC_LOCK]
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./platform/prometheus:/etc/prometheus:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env}
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - ./platform/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./platform/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  postgres-data:
+  platform-data:

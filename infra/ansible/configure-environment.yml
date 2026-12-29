@@ -1,0 +1,18 @@
+# Configuration step after Terraform. Runs on the control host only and writes a
+# reviewed environment descriptor; inputs come from the platform, not from users.
+- name: Configure an application environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Validate inputs
+      ansible.builtin.assert:
+        that:
+          - application is match('^[a-z][a-z0-9-]{1,28}[a-z0-9]$')
+          - namespace is match('^[a-z][a-z0-9-]{1,61}[a-z0-9]$')
+
+    - name: Write the environment descriptor
+      ansible.builtin.template:
+        src: templates/environment.yml.j2
+        dest: "{{ output_dir }}/environment.yml"
+        mode: "0640"

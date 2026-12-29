@@ -1,0 +1,42 @@
+# Identity the API uses to show running resources. Read-only, and no access to Secrets.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platformforge-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-reader
+  namespace: platformforge-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platformforge-reader
+rules:
+  - apiGroups: [""]
+    resources: [namespaces, pods, resourcequotas]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platformforge-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platformforge-reader
+subjects:
+  - kind: ServiceAccount
+    name: platform-reader
+    namespace: platformforge-system

@@ -1,0 +1,17 @@
+.env
+.data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+dist/
+dist-types/
+.terraform/
+*.tfstate*
+*.tfplan
+*.bin
+*.pem
+*.key
+app-config.local.yaml

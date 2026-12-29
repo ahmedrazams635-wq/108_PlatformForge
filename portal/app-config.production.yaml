@@ -1,0 +1,14 @@
+# Overrides for a deployed portal. Every value comes from the environment.
+app:
+  baseUrl: ${PORTAL_BASE_URL}
+backend:
+  baseUrl: ${PORTAL_BASE_URL}
+  listen:
+    host: 0.0.0.0
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}

@@ -1,0 +1,11 @@
+app: {name: example, team: platform, environment: development, namespace: example-dev}
+image: {repository: ghcr.io/example-org/example, tag: "0.1.0"}
+service: {port: 8000}
+replicaCount: 1
+autoscaling: {enabled: false, minReplicas: 2, maxReplicas: 6, targetCPUUtilizationPercentage: 70}
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 256Mi}
+config: {APP_ENVIRONMENT: development}
+# Vault paths only. Values are fetched at runtime by the Vault agent injector.
+secretRefs: []
